@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>La Belle Vie — Priorité Palettes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0f0f0f;
+  --surface:#1a1a1a;
+  --surface2:#222;
+  --border:#2e2e2e;
+  --border2:#3a3a3a;
+  --text:#f0f0f0;
+  --muted:#888;
+  --muted2:#555;
+  --red:#ff4444;
+  --red-dim:#ff444422;
+  --red-bg:#1e0a0a;
+  --orange:#ff8c42;
+  --orange-dim:#ff8c4220;
+  --orange-bg:#1e1208;
+  --green:#4caf7d;
+  --green-dim:#4caf7d20;
+  --green-bg:#0a1e12;
+  --blue:#5b9cf6;
+  --accent:#ff4444;
+  --mono:'IBM Plex Mono',monospace;
+  --sans:'IBM Plex Sans',sans-serif;
+  --radius:8px;
+  --radius-lg:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;min-height:100vh;}
+
+/* HEADER */
+header{border-bottom:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);z-index:100;}
+.logo{display:flex;align-items:center;gap:12px;}
+.logo-mark{width:32px;height:32px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:14px;font-weight:500;color:#fff;}
+.logo-text{font-size:13px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--text);}
+.logo-sub{font-size:11px;color:var(--muted);font-weight:300;}
+.header-status{font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:8px;}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--muted2);}
+.status-dot.active{background:var(--green);box-shadow:0 0 6px var(--green);}
+
+/* MAIN LAYOUT */
+.layout{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 57px);}
+.sidebar{border-right:1px solid var(--border);padding:0;overflow-y:auto;height:calc(100vh - 57px);position:sticky;top:57px;}
+.main{padding:24px;overflow-y:auto;}
+/* UPLOAD ZONE */
+.upload-section{padding:20px;}
+.upload-title{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+.upload-box{border:1px dashed var(--border2);border-radius:var(--radius);padding:16px;cursor:pointer;transition:all .2s;background:var(--surface);position:relative;-webkit-tap-highlight-color:transparent;user-select:none;display:block;}
+.upload-box.drag{border-color:var(--accent);background:var(--red-bg);}
+@media(hover:hover){
+  .upload-box:hover{border-color:var(--accent);background:var(--red-bg);}
+}
+@media(hover:none){
+  .upload-box:active{border-color:var(--accent);background:var(--red-bg);}
+}
+.upload-box.done{border-color:var(--green);border-style:solid;background:var(--green-bg);}
+.upload-box input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.upload-icon{font-size:18px;margin-bottom:6px;}
+.upload-label{font-size:12px;font-weight:500;color:var(--text);margin-bottom:2px;}
+.upload-hint{font-size:11px;color:var(--muted);}
+.upload-done{display:none;align-items:center;gap:6px;font-size:11px;color:var(--green);}
+.upload-box.done .upload-done{display:flex;}
+.upload-box.done .upload-default{display:none;}
+
+/* SEARCH */
+.search-section{padding:16px 20px;border-top:1px solid var(--border);}
+.search-wrap{position:relative;}
+.search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);}
+input[type=text]{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px 10px 36px;font-family:var(--mono);font-size:12px;color:var(--text);outline:none;transition:border-color .15s;}
+input[type=text]:focus{border-color:var(--accent);}
+input[type=text]::placeholder{color:var(--muted2);}
+
+/* PALETTE LIST */
+.list-section{border-top:1px solid var(--border);}
+.list-header{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;}
+.list-hd{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.pal-count{font-family:var(--mono);font-size:11px;color:var(--muted);}
+.pal-item{padding:12px 20px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.pal-item:hover{background:var(--surface);}
+.pal-item.active{background:var(--red-bg);border-left:2px solid var(--accent);}
+.pal-item.active{padding-left:18px;}
+.pal-left{flex:1;min-width:0;}
+.pal-rayon{font-size:12px;font-weight:500;display:flex;align-items:center;gap:6px;margin-bottom:2px;}
+.rayon-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.pal-id{font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pal-score{flex-shrink:0;text-align:right;}
+.score-badge{display:inline-block;padding:3px 8px;border-radius:4px;font-family:var(--mono);font-size:11px;font-weight:500;}
+.score-0{background:var(--green-dim);color:var(--green);}
+.score-low{background:var(--orange-dim);color:var(--orange);}
+.score-med{background:#ff8c4233;color:var(--orange);}
+.score-high{background:var(--red-dim);color:var(--red);}
+.score-bar-wrap{width:60px;height:3px;background:var(--border);border-radius:2px;margin-top:4px;margin-left:auto;}
+.score-bar-fill{height:3px;border-radius:2px;background:var(--accent);}
+
+/* MAIN CONTENT */
+.main-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:400px;gap:16px;text-align:center;}
+.empty-icon{font-size:48px;opacity:.3;}
+.empty-title{font-size:16px;font-weight:500;color:var(--muted);}
+.empty-sub{font-size:13px;color:var(--muted2);max-width:360px;}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;}
+.stat-label{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.stat-val{font-size:28px;font-weight:600;line-height:1;}
+.stat-val.red{color:var(--red);}
+.stat-val.orange{color:var(--orange);}
+.stat-val.green{color:var(--green);}
+.stat-val.blue{color:var(--blue);}
+
+/* DETAIL PANEL */
+.detail-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px;}
+.detail-rayon{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:600;margin-bottom:4px;}
+.detail-id{font-family:var(--mono);font-size:12px;color:var(--muted);}
+.urgence-banner{padding:12px 16px;border-radius:var(--radius);display:flex;align-items:center;gap:10px;margin-bottom:24px;font-weight:500;}
+.urgence-banner.high{background:var(--red-bg);border:1px solid var(--red);color:var(--red);}
+.urgence-banner.med{background:var(--orange-bg);border:1px solid var(--orange);color:var(--orange);}
+.urgence-banner.none{background:var(--green-bg);border:1px solid var(--green);color:var(--green);}
+.section-title{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.rupture-grid{display:flex;flex-direction:column;gap:6px;margin-bottom:24px;}
+.rupture-item{background:var(--red-bg);border:1px solid #ff444422;border-radius:var(--radius);padding:10px 12px;display:flex;align-items:flex-start;gap:8px;}
+.rupture-dot{width:6px;height:6px;border-radius:50%;background:var(--red);flex-shrink:0;margin-top:5px;}
+.rupture-name{font-size:13px;color:var(--text);}
+.produits-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:24px;}
+.produit-pill{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:4px 10px;font-family:var(--mono);font-size:10px;color:var(--muted);}
+.meta-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px;}
+.meta-chip{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:6px 12px;font-size:12px;color:var(--muted);}
+.meta-chip span{color:var(--text);font-weight:500;}
+
+/* PROGRESS */
+.progress-section{margin-bottom:24px;}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px;}
+.progress-track{height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.progress-fill{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--orange));transition:width .4s ease;}
+
+/* LOADING */
+.loading{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:400px;gap:12px;}
+.spinner{width:32px;height:32px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-text{font-family:var(--mono);font-size:12px;color:var(--muted);}
+
+/* SORTING */
+.sort-row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.sort-btn{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:6px 12px;font-family:var(--mono);font-size:11px;color:var(--muted);cursor:pointer;transition:all .15s;}
+.sort-btn:hover,.sort-btn.active{background:var(--surface2);border-color:var(--border2);color:var(--text);}
+.sort-btn.active{border-color:var(--accent);color:var(--accent);}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .layout{display:flex;flex-direction:column;}
+  .sidebar{height:auto;position:relative;top:0;border-right:none;border-bottom:1px solid var(--border);max-height:50vh;overflow-y:auto;}
+  .stats-row{grid-template-columns:repeat(2,1fr);}
+  .main{padding:16px;}
+  header{padding:12px 16px;}
+  .logo-text{font-size:12px;}
+  .logo-sub{font-size:10px;}
+}
+
+/* MODE RÉCEPTION */
+.recep-overlay{display:none;position:fixed;inset:0;z-index:999;flex-direction:column;align-items:center;justify-content:center;transition:background .25s;}
+.recep-overlay.open{display:flex;}
+.recep-overlay.urgent{background:#b30000;}
+.recep-overlay.ok{background:#1a4d2e;}
+.recep-overlay.waiting{background:#111;}
+.recep-zone{font-family:var(--mono);font-size:clamp(48px,15vw,120px);font-weight:600;color:#fff;letter-spacing:-.02em;line-height:1;text-align:center;}
+.recep-arrow{font-size:clamp(60px,18vw,140px);line-height:1;margin-bottom:8px;}
+.recep-pct{font-family:var(--mono);font-size:clamp(24px,7vw,56px);font-weight:500;color:rgba(255,255,255,.85);margin-top:12px;}
+.recep-detail{font-size:clamp(13px,3.5vw,18px);color:rgba(255,255,255,.6);margin-top:8px;text-align:center;max-width:80vw;}
+.recep-id{font-family:var(--mono);font-size:clamp(10px,2.5vw,14px);color:rgba(255,255,255,.4);margin-top:16px;}
+.recep-scan-wrap{margin-top:32px;width:min(400px,80vw);}
+.recep-scan-input{width:100%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.3);border-radius:12px;padding:14px 20px;font-family:var(--mono);font-size:16px;color:#fff;outline:none;text-align:center;}
+.recep-scan-input::placeholder{color:rgba(255,255,255,.4);}
+.recep-scan-input:focus{border-color:rgba(255,255,255,.7);}
+.recep-close{position:fixed;top:20px;right:20px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:8px 16px;color:#fff;font-family:var(--mono);font-size:12px;cursor:pointer;}
+.recep-threshold{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;color:rgba(255,255,255,.5);}
+.recep-threshold select{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:6px;color:rgba(255,255,255,.7);font-family:var(--mono);font-size:12px;padding:4px 8px;}
+.btn-recep{background:var(--accent);border:none;border-radius:6px;padding:8px 16px;color:#fff;font-family:var(--mono);font-size:12px;font-weight:500;cursor:pointer;display:none;}
+.btn-recep.visible{display:block;}
+</style>
+
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">LBV</div>
+    <div>
+      <div class="logo-text">La Belle Vie</div>
+      <div class="logo-sub">Zone Frais — Allées 1015 à 1034</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <button class="btn-recep" id="btnRecep" onclick="openRecep()">📦 Mode Réception</button>
+    <div class="header-status">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">En attente des fichiers</span>
+    </div>
+  </div>
+</header>
+
+<!-- MODE RÉCEPTION OVERLAY -->
+<div class="recep-overlay waiting" id="recepOverlay">
+  <button class="recep-close" onclick="closeRecep()">✕ Fermer</button>
+
+  <div id="recepScreen" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+    <div class="recep-arrow" id="recepArrow">📦</div>
+    <div class="recep-zone" id="recepZone">SCANNER</div>
+    <div class="recep-pct" id="recepPct">une palette</div>
+    <div class="recep-detail" id="recepDetail">Approche le code-barre de la caméra</div>
+    <div class="recep-id" id="recepId"></div>
+  </div>
+
+  <div class="recep-scan-wrap">
+    <input class="recep-scan-input" id="recepInput" type="text"
+      placeholder="Code palette (SSCC)..."
+      oninput="onRecepScan(this.value)"
+      onchange="onRecepScan(this.value)"
+      autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+    <div id="recepDebug" style="margin-top:8px;font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.35);text-align:center;min-height:16px;"></div>
+
+    <div style="margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:10px;">
+      <div id="qrReader" style="display:none;width:100%;max-width:340px;border-radius:12px;overflow:hidden;"></div>
+      <div style="display:flex;gap:10px;">
+        <button id="cameraBtnStart" onclick="startCamera()"
+          style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:10px 18px;color:#fff;font-family:var(--mono);font-size:13px;cursor:pointer;">
+          📷 Caméra
+        </button>
+        <button id="cameraBtnStop" onclick="stopCamera()"
+          style="display:none;background:rgba(255,0,0,.25);border:1px solid rgba(255,100,100,.4);border-radius:8px;padding:10px 18px;color:#fff;font-family:var(--mono);font-size:13px;cursor:pointer;">
+          ⏹ Arrêter
+        </button>
+      </div>
+      <div id="cameraMsg" style="font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.4);text-align:center;"></div>
+    </div>
+  </div>
+
+  <div class="recep-threshold">
+    <span>Seuil urgence :</span>
+    <select id="recepThreshold" onchange="resetRecep()">
+      <option value="1">dès 1% rupture</option>
+      <option value="10">dès 10%</option>
+      <option value="20" selected>dès 20%</option>
+      <option value="30">dès 30%</option>
+      <option value="50">dès 50%</option>
+    </select>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <!-- Inputs FILE en dehors des labels pour max compatibilité iOS -->
+    <input type="file" id="fileJson" accept=".json,application/json,text/plain" style="display:none">
+    <input type="file" id="fileCsv"  accept=".csv,text/csv,text/plain"          style="display:none">
+
+    <div class="upload-section">
+      <div class="upload-title">1 · Bon de livraison (JSON)</div>
+      <label for="fileJson" class="upload-box" id="boxJson">
+        <div class="upload-default">
+          <div class="upload-icon">📦</div>
+          <div class="upload-label">Appuie ici pour charger</div>
+          <div class="upload-hint">Fichier JSON Système U · ex: u20-8189.json</div>
+        </div>
+        <div class="upload-done">
+          <span>✓</span><span id="nameJson">—</span>
+        </div>
+      </label>
+    </div>
+
+    <div class="upload-section" style="padding-top:0;">
+      <div class="upload-title">2 · Export stock Deleev (CSV)</div>
+      <label for="fileCsv" class="upload-box" id="boxCsv">
+        <div class="upload-default">
+          <div class="upload-icon">📊</div>
+          <div class="upload-label">Appuie ici pour charger</div>
+          <div class="upload-hint">Export Deleev · ex: export-orderforms-*.csv</div>
+        </div>
+        <div class="upload-done">
+          <span>✓</span><span id="nameCsv">—</span>
+        </div>
+      </label>
+    </div>
+
+    <div class="search-section">
+      <div class="search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="searchInput" placeholder="Scanner ou chercher une palette..." oninput="onSearch(this.value)" disabled/>
+      </div>
+    </div>
+
+    <div id="iosNotice" style="margin:0 16px 16px;background:#1a1200;border:1px solid #3a2e00;border-radius:var(--radius);padding:12px 14px;display:none;">
+      <div style="font-size:12px;font-weight:500;color:#f59e0b;margin-bottom:6px;">📱 iPhone — comment charger les fichiers</div>
+      <div style="font-size:11px;color:#888;line-height:1.6;">
+        1. Dans l'email ou WhatsApp, maintiens appuyé sur le fichier<br>
+        2. Choisis <strong style="color:#aaa;">"Enregistrer dans Fichiers"</strong><br>
+        3. Reviens ici et appuie sur la zone pour sélectionner
+      </div>
+    </div>
+
+    <div id="debugPanel" style="margin:0 16px 16px;background:#0a0a14;border:1px solid #333;border-radius:var(--radius);padding:10px;display:none;max-height:140px;overflow-y:auto;">
+      <div style="font-size:10px;font-weight:500;color:#6366f1;margin-bottom:4px;">🔍 Debug iOS</div>
+      <div id="debugLog" style="font-size:10px;color:#666;font-family:var(--mono);line-height:1.5;"></div>
+      <button onclick="document.getElementById('debugPanel').style.display='none'" style="margin-top:6px;background:#1a1a2e;border:1px solid #333;border-radius:4px;padding:3px 8px;color:#666;font-size:10px;cursor:pointer;">Masquer</button>
+    </div>
+
+    <div class="list-section">
+      <div class="list-header">
+        <span class="list-hd">Palettes</span>
+        <span class="pal-count" id="palCount">—</span>
+      </div>
+      <div id="paletteList"></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="mainContent">
+
+    <div class="main-empty" id="emptyState">
+      <div class="empty-icon">🔍</div>
+      <div class="empty-title">Chargez vos fichiers pour commencer</div>
+      <div class="empty-sub">Importez le JSON du bon de livraison Système U (frais) et l'export stock Deleev. L'outil affiche uniquement les palettes FRAIS avec leurs ruptures dans les allées 1015–1034.</div>
+    </div>
+
+    <div class="loading" id="loadingState">
+      <div class="spinner"></div>
+      <div class="loading-text" id="loadingMsg">Chargement…</div>
+    </div>
+
+    <div id="readyState" style="display:none;">
+      <div class="stats-row" id="statsRow"></div>
+      <div class="sort-row" id="sortRow"></div>
+      <div id="detailPanel"></div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ─── STATE ─────────────────────────────────────────
+let jsonData = null;
+let csvData  = null;
+let palettes = [];
+let activeId = null;
+let sortMode = 'impact';
+
+// 3 types seulement — adaptés au free zoning frais
+const TYPE_COLORS = {
+  "FRAIS":       "#5b9cf6",
+  "BOULANGERIE": "#f59e0b",
+  "SEC":         "#888780"
+};
+const TYPE_LABELS = {
+  "FRAIS":       "Zone Frais",
+  "BOULANGERIE": "Boulangerie",
+  "SEC":         "Épicerie Sèche"
+};
+
+function inFraisZone(zone){
+  if(!zone || zone==='0.0.0' || zone==='') return false;
+  const allee = parseInt(zone.split('.')[0], 10);
+  return allee >= 1015 && allee <= 1034;
+}
+
+function detectType(produits){ return "FRAIS"; }
+
+
+// ─── CORRESPONDANCE PAR SOUS-SÉQUENCE ──────────────
+// Le scanner AZERTY drop les 6→"-" et 8→"_" si inputmode=numeric
+// La chaîne scannée est une sous-séquence de l'ID réel
+// Ex: "331092212112153" est sous-séquence de "331092261621128153"
+function isSubsequence(s, t){
+  let si = 0;
+  for(let ti = 0; ti < t.length && si < s.length; ti++){
+    if(s[si] === t[ti]) si++;
+  }
+  return si === s.length;
+}
+
+// Score de correspondance : longueur commune / longueur ID
+function matchScore(scan, id){
+  if(!isSubsequence(scan, id)) return 0;
+  return scan.length / id.length; // plus proche de 1 = meilleur
+}
+const AZERTY_MAP = {
+  '&':'1','é':'2','"':'3',"'":"4",'(':'5',
+  '-':'6','è':'7','_':'8','ç':'9','à':'0'
+};
+function fixAzerty(str){
+  return str.split('').map(c => AZERTY_MAP[c] !== undefined ? AZERTY_MAP[c] : c).join('');
+}
+
+// ─── RECHERCHE PALETTE ROBUSTE ─────────────────────
+// Gère : préfixe GS1 "00", chiffres manquants, lecture partielle
+function cleanScan(raw){
+  // 1. Correction AZERTY
+  let s = fixAzerty(raw.trim());
+  // 2. Garder uniquement les chiffres
+  s = s.replace(/[^0-9]/g, '');
+  // 3. Supprimer le préfixe "00" GS1 si présent
+  if(s.startsWith('00') && s.length > 10) s = s.slice(2);
+  return s;
+}
+
+function findPalette(raw){
+  const scan = cleanScan(raw);
+  if(scan.length < 6) return null;
+
+  // 1. Correspondance exacte
+  let p = palettes.find(x => x.id === scan);
+  if(p) return p;
+
+  // 2. L'ID contient le scan
+  p = palettes.find(x => x.id.includes(scan) && scan.length >= 10);
+  if(p) return p;
+
+  // 3. Le scan contient l'ID
+  p = palettes.find(x => scan.includes(x.id) && x.id.length >= 10);
+  if(p) return p;
+
+  // 4. Suffixe (10 derniers chiffres)
+  if(scan.length >= 10){
+    const suffix = scan.slice(-10);
+    p = palettes.find(x => x.id.endsWith(suffix));
+    if(p) return p;
+  }
+
+  // 5. Sous-séquence — gère les chiffres AZERTY droppés (6→-, 8→_)
+  if(scan.length >= 12){
+    let bestScore = 0, best = null;
+    for(const x of palettes){
+      const sc = matchScore(scan, x.id);
+      if(sc > bestScore){ bestScore = sc; best = x; }
+    }
+    if(bestScore >= 0.8) return best;
+  }
+
+  return null;
+}
+function normalize(s){
+  s = s.toLowerCase().replace(/[^\w\s]/g,' ').replace(/\s+/g,' ').trim();
+  ['bio','le','la','les','de','du','des','au','aux','et','en','x','n','mg','gr','pc','ss','sans'].forEach(w=>{
+    s = s.replace(new RegExp('\b'+w+'\b','g'),' ');
+  });
+  return s.replace(/\s+/g,' ').trim();
+}
+
+function tokenOverlap(a, b){
+  const ta = new Set(normalize(a).split(' ').filter(Boolean));
+  const tb = new Set(normalize(b).split(' ').filter(Boolean));
+  if(!ta.size||!tb.size) return 0;
+  let inter = 0;
+  ta.forEach(t=>{ if(tb.has(t)) inter++; });
+  return inter / Math.min(ta.size, tb.size);
+}
+
+// ─── PARSING ───────────────────────────────────────
+function parseCsv(text){
+  // Nettoyer BOM et normaliser fins de ligne (Windows 
+, Mac 
+, Unix 
+)
+  text = text.replace(/^\uFEFF/, '').replace(/
+/g, '
+').replace(/
+/g, '
+');
+  const lines = text.split('
+').filter(l => l.trim());
+  if(lines.length < 2) throw new Error('CSV vide ou mal formaté');
+  const sep = ';';
+  // Détecter le séparateur automatiquement si pas de ;
+  const firstLine = lines[0];
+  const actualSep = firstLine.includes(';') ? ';' : firstLine.includes(',') ? ',' : ';';
+  const headers = firstLine.split(actualSep).map(h => h.replace(/^\uFEFF/, '').replace(/['"]/g,'').trim());
+  const rows = lines.slice(1).map(line => {
+    const vals = line.split(actualSep);
+    const obj = {};
+    headers.forEach((h, i) => { obj[h] = (vals[i] || '').replace(/['"]/g,'').trim(); });
+    return obj;
+  }).filter(r => r['ID produit'] && r['ID produit'].length > 0);
+  if(rows.length === 0) throw new Error('Aucun produit trouvé — vérifiez le format CSV');
+  return rows;
+}
+
+function parseJson(text){
+  return JSON.parse(text);
+}
+
+// ─── MATCHING ──────────────────────────────────────
+function buildPalettes(jsonObj, csvRows){
+  const supports = {};
+  for(const ligne of jsonObj.lignesLivraison){
+    const lib = ligne.libelleUniteLivraison || '';
+    for(const sup of (ligne.supports||[])){
+      const sid = sup.idSupport;
+      if(!supports[sid]) supports[sid] = [];
+      supports[sid].push(lib);
+    }
+  }
+  const nbColis = {};
+  for(const s of (jsonObj.supportsDeLivraison||[])){
+    nbColis[s.idSupport] = s.nbColisSurSupport || 0;
+  }
+
+  const results = [];
+  for(const [sid, prods] of Object.entries(supports)){
+    const ruptureItems = [];
+    let matched = 0;
+    for(const prod of prods){
+      let bestScore = 0, bestRow = null;
+      for(const row of csvRows){
+        const sc = tokenOverlap(prod, row['Produit']||'');
+        if(sc > bestScore){ bestScore = sc; bestRow = row; }
+      }
+      if(bestRow && bestScore >= 0.40){
+        matched++;
+        const stock = parseInt(bestRow['Stock'])||0;
+        const zone  = bestRow['zone']||'';
+        if(stock === 0 && inFraisZone(zone)){
+          ruptureItems.push({ nom: bestRow['Produit'], zone });
+        }
+      }
+    }
+    const type  = detectType(prods);
+    const nbRup = ruptureItems.length;
+    const pct   = matched > 0 ? Math.round(nbRup / matched * 100) : 0;
+    // Score d'impact = % rupture × nb colis — permet de prioriser les grosses palettes
+    const impact = Math.round(pct * (nbColis[sid]||0) / 100);
+    results.push({
+      id: sid,
+      type,
+      nbColis: nbColis[sid]||0,
+      nbProduits: prods.length,
+      nbMatched: matched,
+      nbRupture: nbRup,
+      pctRupture: pct,
+      impact,
+      ruptures: ruptureItems,
+      produits: prods.slice(0,8)
+    });
+  }
+  // Toutes les palettes du JSON sont considérées FRAIS
+  // (l'utilisateur charge uniquement le JSON frais)
+  return results;
+}
+
+// ─── RENDER ────────────────────────────────────────
+function scoreClass(pct){
+  if(pct===0)  return 'score-0';
+  if(pct<=25)  return 'score-low';
+  if(pct<=60)  return 'score-med';
+  return 'score-high';
+}
+
+function scoreBadgeText(p){
+  if(p.pctRupture===0) return '✓ 0%';
+  return p.pctRupture+'% ('+p.nbRupture+' prod.)';
+}
+
+function typeColor(t){ return TYPE_COLORS[t]||'#666'; }
+function typeLabel(t){ return TYPE_LABELS[t]||t; }
+
+function getSorted(arr){
+  const a = [...arr];
+  if(sortMode==='impact')  return a.sort((x,y)=>y.impact-x.impact);
+  if(sortMode==='rupture') return a.sort((x,y)=>y.pctRupture-x.pctRupture);
+  if(sortMode==='colis')   return a.sort((x,y)=>y.nbColis-x.nbColis);
+  return a;
+}
+
+function renderSidebar(arr){
+  const sorted = getSorted(arr);
+  document.getElementById('palCount').textContent = sorted.length + ' palette'+(sorted.length>1?'s':'');
+  document.getElementById('paletteList').innerHTML = sorted.map((p,i)=>`
+    <div class="pal-item${activeId===p.id?' active':''}" onclick="selectPalette('${p.id}')">
+      <div class="pal-left">
+        <div class="pal-rayon" style="display:flex;align-items:center;gap:6px;">
+          <div class="rayon-dot" style="background:var(--blue)"></div>
+          <span style="font-size:11px;color:var(--muted);">
+            ${p.nbColis} colis · ${p.nbRupture} rupt.
+            ${sortMode==='impact'?` · impact ${p.impact}`:''}
+          </span>
+        </div>
+        <div class="pal-id">${p.id}</div>
+      </div>
+      <div class="pal-score">
+        <div class="score-badge ${scoreClass(p.pctRupture)}">${scoreBadgeText(p)}</div>
+        <div class="score-bar-wrap">
+          <div class="score-bar-fill" style="width:${p.pctRupture}%;background:${scoreColor(p.pctRupture)};"></div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderStats(arr){
+  const withRup   = arr.filter(p=>p.pctRupture>0).length;
+  const maxPct    = Math.max(...arr.map(p=>p.pctRupture),0);
+  const maxImpact = Math.max(...arr.map(p=>p.impact),0);
+  const totalColis= arr.reduce((s,p)=>s+p.nbColis,0);
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-box"><div class="stat-label">Palettes FRAIS</div><div class="stat-val blue">${arr.length}</div></div>
+    <div class="stat-box"><div class="stat-label">Palettes urgentes</div><div class="stat-val red">${withRup}</div></div>
+    <div class="stat-box"><div class="stat-label">Max rupture %</div><div class="stat-val red">${maxPct}%</div></div>
+    <div class="stat-box"><div class="stat-label">Impact max</div><div class="stat-val orange">${maxImpact}</div></div>
+  `;
+}
+
+function renderSortRow(){
+  document.getElementById('sortRow').innerHTML = `
+    <button class="sort-btn${sortMode==='impact'?' active':''}" onclick="setSort('impact')">↑ Impact</button>
+    <button class="sort-btn${sortMode==='rupture'?' active':''}" onclick="setSort('rupture')">↑ % Rupture</button>
+    <button class="sort-btn${sortMode==='colis'?' active':''}" onclick="setSort('colis')">↑ Colis</button>
+  `;
+}
+
+function setSort(mode){
+  sortMode = mode;
+  renderSortRow();
+  renderSidebar(palettes);
+  if(!activeId) renderOverview();
+}
+
+function renderOverview(){
+  const sorted = getSorted(palettes);
+  const sortLabels = {impact:"score d'impact",rupture:"% de rupture",colis:"nombre de colis"};
+  const html = `
+    <div class="section-title" style="margin-bottom:12px;">Toutes les palettes — triées par ${sortLabels[sortMode]||sortMode}</div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+    ${sorted.map(p=>`
+      <div onclick="selectPalette('${p.id}')" style="background:var(--surface);border:1px solid ${p.pctRupture>0?scoreColor(p.pctRupture):'var(--border)'};border-radius:var(--radius-lg);padding:14px 16px;cursor:pointer;transition:all .12s;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:${p.ruptures.length?'10px':'0'};">
+          <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
+            <div style="width:10px;height:10px;border-radius:50%;background:${typeColor(p.type)};flex-shrink:0;"></div>
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:11px;font-weight:500;font-family:var(--mono);color:${typeColor(p.type)};">${p.type}</span>
+                <span style="font-size:11px;color:var(--muted);">${p.nbColis} colis · ${p.nbProduits} réf.</span>
+              </div>
+              <div style="font-family:var(--mono);font-size:10px;color:var(--muted2);margin-top:2px;">${p.id}</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+            ${sortMode==='impact'?`<span style="font-family:var(--mono);font-size:11px;color:var(--muted);">impact ${p.impact}</span>`:''}
+            <div style="text-align:right;">
+              <div class="score-badge ${scoreClass(p.pctRupture)}">${scoreBadgeText(p)}</div>
+              <div style="width:80px;height:4px;background:var(--border);border-radius:2px;margin-top:5px;overflow:hidden;">
+                <div style="width:${p.pctRupture}%;height:4px;background:${scoreColor(p.pctRupture)};border-radius:2px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        ${p.ruptures.length ? `
+          <div style="display:flex;flex-wrap:wrap;gap:4px;">
+            ${p.ruptures.slice(0,3).map(r=>`<span style="font-size:11px;background:var(--red-bg);color:#ff7070;border-radius:4px;padding:2px 7px;">↳ ${r.nom.length>40?r.nom.slice(0,40)+'…':r.nom}</span>`).join('')}
+            ${p.ruptures.length>3?`<span style="font-size:11px;color:var(--muted);padding:2px 4px;">+${p.ruptures.length-3} autres</span>`:''}
+          </div>` : ''}
+      </div>
+    `).join('')}
+    </div>
+  `;
+  document.getElementById('detailPanel').innerHTML = html;
+}
+
+function scoreColor(pct){
+  if(pct===0)  return 'var(--green)';
+  if(pct<=25)  return 'var(--orange)';
+  if(pct<=60)  return '#ff8c42';
+  return 'var(--red)';
+}
+
+function selectPalette(id){
+  activeId = id;
+  const p = palettes.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('searchInput').value = id;
+  renderSidebar(palettes);
+  renderDetail(p);
+  window.scrollTo(0,0);
+}
+
+function renderDetail(p){
+  const urgence = p.pctRupture >= 61 ? 'high' : p.pctRupture >= 1 ? 'med' : 'none';
+  const urgMsg = {
+    high:`🔴 PRIORITÉ ABSOLUE — ${p.pctRupture}% des produits sont en rupture`,
+    med:`🟡 À traiter — ${p.pctRupture}% de rupture sur cette palette`,
+    none:`✅ 0% de rupture — cette palette peut attendre`
+  }[urgence];
+
+  const ruptureSection = p.ruptures.length ? `
+    <div style="background:var(--red-bg);border:1px solid #ff444433;border-radius:var(--radius-lg);padding:16px;margin-bottom:20px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="font-size:13px;font-weight:500;color:var(--red);">Produits à sortir en priorité de cette palette</div>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--muted);">${p.nbRupture} produit${p.nbRupture>1?'s':''} en rupture</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        ${p.ruptures.map(r=>`
+          <div style="display:flex;align-items:flex-start;gap:8px;background:#2a0808;border-radius:var(--radius);padding:8px 10px;">
+            <div style="width:5px;height:5px;border-radius:50%;background:var(--red);flex-shrink:0;margin-top:5px;"></div>
+            <div>
+              <div style="font-size:13px;color:#ffcccc;">${r.nom}</div>
+              ${r.zone&&r.zone!=='0.0.0'?`<div style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:2px;">Emplacement: ${r.zone}</div>`:''}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  ` : `<div style="background:var(--green-bg);border:1px solid var(--green);border-radius:var(--radius-lg);padding:14px;margin-bottom:20px;color:var(--green);font-size:13px;">✅ Aucun produit en rupture — cette palette peut attendre</div>`;
+
+  document.getElementById('detailPanel').innerHTML = `
+    <div class="detail-header">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <div style="width:10px;height:10px;border-radius:50%;background:var(--blue);"></div>
+          <span style="font-family:var(--mono);font-size:12px;font-weight:500;color:var(--blue);">FRAIS</span>
+          <span style="font-size:11px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:1px 6px;">Allées 1015–1034</span>
+        </div>
+        <div class="detail-id">${p.id}</div>
+      </div>
+      <button onclick="clearDetail()" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:6px 12px;color:var(--muted);font-family:var(--mono);font-size:11px;cursor:pointer;">← Retour</button>
+    </div>
+
+    <div class="urgence-banner ${urgence}">${urgMsg}</div>
+
+    <div class="meta-row">
+      <div class="meta-chip">Colis <span>${p.nbColis}</span></div>
+      <div class="meta-chip">Références <span>${p.nbProduits}</span></div>
+      <div class="meta-chip">Stock vérifié <span>${p.nbMatched}</span></div>
+      <div class="meta-chip">Score impact <span style="color:${scoreColor(p.pctRupture)}">${p.impact}</span></div>
+    </div>
+
+    <div class="progress-section">
+      <div class="progress-label">
+        <span class="section-title" style="margin:0;">Taux de rupture</span>
+        <span style="font-family:var(--mono);font-size:15px;font-weight:600;color:${scoreColor(p.pctRupture)};">${p.pctRupture}%</span>
+      </div>
+      <div class="progress-track" style="height:10px;">
+        <div class="progress-fill" style="width:${p.pctRupture}%;background:${scoreColor(p.pctRupture)};"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:4px;">
+        <span>0% — tout en stock</span><span>100% — tout en rupture</span>
+      </div>
+    </div>
+
+    ${ruptureSection}
+
+    <div class="section-title">Tous les produits sur la palette (aperçu)</div>
+    <div class="produits-grid">
+      ${p.produits.map(pr=>`<div class="produit-pill">${pr}</div>`).join('')}
+      ${p.nbProduits > p.produits.length ? `<div class="produit-pill">+${p.nbProduits - p.produits.length} autres</div>` : ''}
+    </div>
+  `;
+}
+
+function clearDetail(){
+  activeId = null;
+  document.getElementById('searchInput').value = '';
+  renderSidebar(palettes);
+  renderOverview();
+}
+
+function onSearch(val){
+  const scan = cleanScan(val);
+  if(scan && scan !== val.trim()){
+    document.getElementById('searchInput').value = scan;
+  }
+  if(!scan){ clearDetail(); return; }
+
+  // Toujours afficher une liste — jamais d'auto-sélection en saisie manuelle
+  // L'utilisateur clique sur la palette voulue
+  const filtered = palettes.filter(p => p.id.includes(scan));
+
+  activeId = null;
+  renderSidebar(filtered.length ? filtered : palettes);
+
+  if(!filtered.length){
+    document.getElementById('detailPanel').innerHTML =
+      `<div class="main-empty"><div class="empty-icon">🔎</div>
+       <div class="empty-title">Aucune palette trouvée</div>
+       <div class="empty-sub" style="font-family:var(--mono);font-size:12px;margin-top:8px;color:var(--muted);">Code : ${scan}</div></div>`;
+    return;
+  }
+
+  const sorted = getSorted(filtered);
+  // Si correspondance exacte sur 18 chiffres → sélectionner directement
+  if(scan.length === 18){
+    const exact = filtered.find(p => p.id === scan);
+    if(exact){ selectPalette(exact.id); return; }
+  }
+
+  document.getElementById('detailPanel').innerHTML =
+    `<div class="section-title" style="margin-bottom:10px;">${sorted.length} palette${sorted.length>1?'s':''} trouvée${sorted.length>1?'s':''}</div>
+     <div style="display:flex;flex-direction:column;gap:6px;">
+     ${sorted.map(p=>`
+       <div onclick="selectPalette('${p.id}')" style="background:var(--surface);border:1px solid ${p.pctRupture>0?scoreColor(p.pctRupture):'var(--border)'};border-radius:var(--radius-lg);padding:13px 15px;cursor:pointer;transition:all .12s;">
+         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+           <div>
+             <div style="font-family:var(--mono);font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px;">${p.id}</div>
+             <div style="font-size:11px;color:var(--muted);">${p.nbColis} colis · ${p.nbProduits} réf.</div>
+           </div>
+           <div class="score-badge ${scoreClass(p.pctRupture)}">${scoreBadgeText(p)}</div>
+         </div>
+       </div>`).join('')}
+     </div>`;
+}
+
+// ─── FILE HANDLING ─────────────────────────────────
+function setLoading(msg){
+  document.getElementById('emptyState').style.display  = 'none';
+  document.getElementById('loadingState').style.display = 'flex';
+  document.getElementById('readyState').style.display  = 'none';
+  document.getElementById('loadingMsg').textContent = msg;
+}
+
+function setReady(){
+  document.getElementById('emptyState').style.display  = 'none';
+  document.getElementById('loadingState').style.display = 'none';
+  document.getElementById('readyState').style.display  = 'block';
+}
+
+function tryProcess(){
+  if(!jsonData || !csvData) {
+    // Montrer ce qui manque
+    if(!jsonData && !csvData) setStatus('En attente des 2 fichiers');
+    else if(!jsonData) setStatus('En attente du JSON…');
+    else setStatus('En attente du CSV…');
+    return;
+  }
+  setLoading('Croisement en cours — ' + csvData.length + ' produits × ' + (jsonData.supportsDeLivraison||[]).length + ' palettes…');
+  // setTimeout pour laisser le DOM s'afficher avant le calcul lourd
+  setTimeout(()=>{
+    try {
+      palettes = buildPalettes(jsonData, csvData);
+      if(palettes.length === 0){
+        showError('Aucune palette FRAIS trouvée.<br><br>Vérifie que le fichier JSON est bien celui des produits frais (u20-8189.json) et non l\'épicerie sèche.');
+        return;
+      }
+      renderStats(palettes);
+      renderSortRow();
+      renderSidebar(palettes);
+      renderOverview();
+      setReady();
+      document.getElementById('searchInput').disabled = false;
+      const maxPct = Math.max(...palettes.map(p=>p.pctRupture),0);
+      document.getElementById('statusDot').classList.add('active');
+      document.getElementById('statusText').textContent = `${palettes.length} palettes FRAIS · max ${maxPct}% rupture`;
+      document.getElementById('btnRecep').classList.add('visible');
+    } catch(err) {
+      showError('Erreur lors du traitement : ' + err.message);
+    }
+  }, 50);
+}
+
+function showError(msg){
+  document.getElementById('emptyState').style.display  = 'none';
+  document.getElementById('loadingState').style.display = 'none';
+  document.getElementById('readyState').style.display  = 'none';
+  // Afficher l'erreur directement dans le main
+  document.getElementById('mainContent').innerHTML = `
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:400px;gap:16px;padding:24px;text-align:center;">
+      <div style="font-size:36px;">⚠️</div>
+      <div style="font-size:15px;font-weight:500;color:var(--red);">Erreur de chargement</div>
+      <div style="font-size:13px;color:var(--muted);max-width:320px;line-height:1.6;">${msg}</div>
+      <button onclick="location.reload()" style="margin-top:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 20px;color:var(--text);font-family:var(--mono);font-size:12px;cursor:pointer;">Recommencer</button>
+    </div>`;
+}
+
+function setStatus(msg){
+  document.getElementById('statusText').textContent = msg;
+}
+
+document.getElementById('fileJson').addEventListener('change', function(){
+  const file = this.files && this.files[0];
+  dbg('JSON: fichier sélectionné → ' + (file ? file.name + ' (' + file.size + ' octets)' : 'AUCUN'));
+  if(!file) return;
+  document.getElementById('boxJson').style.borderColor = '#3b82f6';
+  document.getElementById('boxJson').style.background  = '#0a1020';
+  setStatus('Lecture JSON…');
+  dbg('JSON: démarrage FileReader…');
+  const reader = new FileReader();
+  reader.onerror = (e) => { dbg('JSON: ERREUR FileReader: ' + e); showError('Impossible de lire ' + file.name); };
+  reader.onload = e => {
+    dbg('JSON: FileReader OK, taille: ' + (e.target.result ? e.target.result.length : 0));
+    try {
+      jsonData = parseJson(e.target.result);
+      document.getElementById('boxJson').classList.add('done');
+      document.getElementById('nameJson').textContent = file.name;
+      const n = jsonData.lignesLivraison ? jsonData.lignesLivraison.length : '?';
+      dbg('JSON: parsé OK → ' + n + ' lignes');
+      setStatus(n + ' lignes JSON ✓');
+      tryProcess();
+    } catch(err) {
+      dbg('JSON: ERREUR parse: ' + err.message);
+      document.getElementById('boxJson').style.borderColor = 'var(--red)';
+      showError('JSON invalide : ' + err.message);
+    }
+  };
+  reader.readAsText(file, 'UTF-8');
+});
+
+document.getElementById('fileCsv').addEventListener('change', function(){
+  const file = this.files && this.files[0];
+  dbg('CSV: fichier sélectionné → ' + (file ? file.name + ' (' + file.size + ' octets)' : 'AUCUN'));
+  if(!file) return;
+  document.getElementById('boxCsv').style.borderColor = '#3b82f6';
+  document.getElementById('boxCsv').style.background  = '#0a1020';
+  setStatus('Lecture CSV…');
+  dbg('CSV: démarrage FileReader…');
+  const reader = new FileReader();
+  reader.onerror = (e) => { dbg('CSV: ERREUR FileReader: ' + e); showError('Impossible de lire ' + file.name); };
+  reader.onload = e => {
+    dbg('CSV: FileReader OK, taille: ' + (e.target.result ? e.target.result.length : 0));
+    try {
+      csvData = parseCsv(e.target.result);
+      document.getElementById('boxCsv').classList.add('done');
+      document.getElementById('nameCsv').textContent = file.name;
+      dbg('CSV: parsé OK → ' + csvData.length + ' produits');
+      setStatus(csvData.length + ' produits CSV ✓');
+      tryProcess();
+    } catch(err) {
+      dbg('CSV: ERREUR parse: ' + err.message);
+      document.getElementById('boxCsv').style.borderColor = 'var(--red)';
+      showError('CSV invalide : ' + err.message);
+    }
+  };
+  reader.readAsText(file, 'UTF-8');
+});
+
+// Détecter iOS et afficher la notice
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+if(isIOS){
+  document.getElementById('iosNotice').style.display = 'block';
+  document.getElementById('debugPanel').style.display = 'block';
+}
+
+function dbg(msg){
+  const log = document.getElementById('debugLog');
+  if(!log) return;
+  document.getElementById('debugPanel').style.display = 'block';
+  const line = document.createElement('div');
+  line.textContent = new Date().toLocaleTimeString('fr') + ' ' + msg;
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+  console.log('[LBV]', msg);
+}
+
+// ─── MODE RÉCEPTION ────────────────────────────────
+let recepTimeout = null;
+
+function openRecep(){
+  const overlay = document.getElementById('recepOverlay');
+  overlay.classList.add('open');
+  resetRecep();
+  setTimeout(()=>{ document.getElementById('recepInput').focus(); }, 100);
+  // empêcher le scroll derrière
+  document.body.style.overflow = 'hidden';
+}
+
+function closeRecep(){
+  document.getElementById('recepOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+  resetRecep();
+}
+
+function resetRecep(){
+  const overlay = document.getElementById('recepOverlay');
+  overlay.className = 'recep-overlay open waiting';
+  document.getElementById('recepArrow').textContent  = '📦';
+  document.getElementById('recepZone').textContent   = 'SCANNER';
+  document.getElementById('recepPct').textContent    = 'une palette';
+  document.getElementById('recepDetail').textContent = 'Approche le code-barre de la caméra';
+  document.getElementById('recepId').textContent     = '';
+  document.getElementById('recepInput').value        = '';
+  document.getElementById('recepInput').focus();
+}
+
+function beep(urgent){
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    const count = urgent ? 2 : 1;
+    for(let i=0;i<count;i++){
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value = urgent ? 880 : 440;
+      o.type = 'sine';
+      g.gain.setValueAtTime(0.4, ctx.currentTime + i*0.18);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i*0.18 + 0.15);
+      o.start(ctx.currentTime + i*0.18);
+      o.stop(ctx.currentTime + i*0.18 + 0.15);
+    }
+  } catch(e){}
+}
+
+function onRecepScan(val){
+  clearTimeout(recepTimeout);
+  if(!val || val.trim() === '') return;
+
+  // Nettoyage complet
+  const raw   = val.trim();
+  const fixed = fixAzerty(raw);
+  const scan  = fixed.replace(/[^0-9]/g, '');
+  // Supprimer préfixe GS1 "00" si présent
+  const id    = (scan.startsWith('00') && scan.length > 10) ? scan.slice(2) : scan;
+
+  // Debug — afficher ce que le scanner envoie réellement
+  const dbg = document.getElementById('recepDebug');
+  if(dbg) dbg.textContent = 'Lu: ' + id + ' (' + id.length + ' chiffres) · ' + palettes.length + ' palettes chargées';
+
+  if(id.length < 6) return;
+
+  const overlay   = document.getElementById('recepOverlay');
+  const threshold = parseInt(document.getElementById('recepThreshold').value, 10);
+
+  // Recherche — du plus strict au plus souple
+  let p = null;
+  p = p || palettes.find(x => x.id === id);
+  p = p || palettes.find(x => x.id === scan);
+  p = p || palettes.find(x => x.id.endsWith(id) && id.length >= 10);
+  p = p || palettes.find(x => x.id.includes(id) && id.length >= 10);
+  p = p || palettes.find(x => id.includes(x.id) && x.id.length >= 10);
+  // Recherche sur les 10 derniers chiffres
+  if(!p && id.length >= 10){
+    const suffix = id.slice(-10);
+    p = palettes.find(x => x.id.endsWith(suffix));
+  }
+  // Correspondance par sous-séquence (gère les chiffres AZERTY droppés)
+  // Le scan scanné est une sous-séquence de l'ID réel
+  if(!p && id.length >= 12){
+    let bestScore = 0;
+    let bestPalette = null;
+    for(const x of palettes){
+      const sc = matchScore(id, x.id);
+      if(sc > bestScore){ bestScore = sc; bestPalette = x; }
+    }
+    // Accepter si au moins 80% des chiffres reçus correspondent
+    if(bestScore >= 0.8) p = bestPalette;
+  }
+
+  if(!p){
+    overlay.className = 'recep-overlay open waiting';
+    document.getElementById('recepArrow').textContent  = '⚠️';
+    document.getElementById('recepZone').textContent   = 'NON TROUVÉE';
+    document.getElementById('recepPct').textContent    = id.length + ' chiffres reçus';
+    document.getElementById('recepDetail').textContent = 'Pas dans le BL frais — SEC ou Boulangerie';
+    document.getElementById('recepId').textContent     = 'Code : ' + id;
+    document.getElementById('recepInput').value        = id;
+    recepTimeout = setTimeout(resetRecep, 5000);
+    return;
+  }
+
+  const urgent = p.pctRupture >= threshold;
+  if(urgent){
+    overlay.className = 'recep-overlay open urgent';
+    document.getElementById('recepArrow').textContent  = '←';
+    document.getElementById('recepZone').textContent   = 'GAUCHE';
+    document.getElementById('recepPct').textContent    = p.pctRupture + '% de rupture';
+    document.getElementById('recepDetail').textContent =
+      p.nbRupture + ' produit' + (p.nbRupture>1?'s':'') + ' en rupture · ' + p.nbColis + ' colis — METTRE EN STOCK EN PREMIER';
+  } else {
+    overlay.className = 'recep-overlay open ok';
+    document.getElementById('recepArrow').textContent  = '→';
+    document.getElementById('recepZone').textContent   = 'DROITE';
+    document.getElementById('recepPct').textContent    = p.pctRupture > 0 ? p.pctRupture + '% rupture' : '0% rupture ✓';
+    document.getElementById('recepDetail').textContent =
+      p.nbColis + ' colis · peut attendre';
+  }
+  document.getElementById('recepId').textContent = p.id;
+  // Remplacer les caractères AZERTY bruts par le code propre dans le champ
+  document.getElementById('recepInput').value = p.id;
+  if(dbg) dbg.textContent = '';
+  beep(urgent);
+  recepTimeout = setTimeout(resetRecep, 5000);
+}
+
+// ─── SCAN CAMÉRA (html5-qrcode — iOS + Android) ────
+let html5QrCode = null;
+let lastScan    = '';
+
+function loadHtml5Qrcode(){
+  return new Promise((resolve, reject) => {
+    if(typeof Html5Qrcode !== 'undefined'){ resolve(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
+    s.onload  = () => { console.log('html5-qrcode chargé'); resolve(); };
+    s.onerror = () => reject(new Error('CDN indisponible'));
+    document.head.appendChild(s);
+  });
+}
+
+async function startCamera(){
+  const msg      = document.getElementById('cameraMsg');
+  const btnStart = document.getElementById('cameraBtnStart');
+  const btnStop  = document.getElementById('cameraBtnStop');
+  const reader   = document.getElementById('qrReader');
+
+  msg.textContent = 'Chargement du scanner…';
+  msg.style.color = 'rgba(255,255,255,.5)';
+
+  try { await loadHtml5Qrcode(); }
+  catch(e){
+    msg.textContent = 'Scanner non disponible — vérifie ta connexion';
+    msg.style.color = 'rgba(255,150,100,.8)';
+    return;
+  }
+
+  try {
+    html5QrCode = new Html5Qrcode('qrReader');
+    reader.style.display = 'block';
+    btnStart.style.display = 'none';
+    btnStop.style.display  = 'block';
+    msg.textContent = 'Pointe vers le code-barre…';
+
+    await html5QrCode.start(
+      { facingMode: 'environment' },
+      { fps: 10, qrbox: { width: 280, height: 120 }, aspectRatio: 2.5,
+        formatsToSupport: [
+          Html5QrcodeSupportedFormats.CODE_128,
+          Html5QrcodeSupportedFormats.EAN_13,
+          Html5QrcodeSupportedFormats.CODE_39,
+          Html5QrcodeSupportedFormats.EAN_8,
+        ]
+      },
+      (decodedText) => {
+        if(decodedText === lastScan) return;
+        lastScan = decodedText;
+        document.getElementById('recepInput').value = decodedText;
+        onRecepScan(decodedText);
+        if(navigator.vibrate) navigator.vibrate(120);
+        msg.textContent = '✓ ' + decodedText.slice(-8);
+        setTimeout(() => { lastScan = ''; msg.textContent = 'Pointe vers le code-barre…'; }, 3000);
+      },
+      () => {} // erreur silencieuse (frame sans code)
+    );
+  } catch(err){
+    let errMsg = 'Erreur caméra';
+    if(err && (err.toString().includes('NotAllowed') || err.toString().includes('Permission')))
+      errMsg = 'Permission caméra refusée — autorise dans Réglages > Safari';
+    else if(err && err.toString().includes('https'))
+      errMsg = 'HTTPS requis — héberge sur Netlify';
+    else
+      errMsg = 'Erreur : ' + (err ? err.toString().slice(0,80) : '?');
+    msg.textContent = errMsg;
+    msg.style.color = 'rgba(255,150,100,.8)';
+    reader.style.display   = 'none';
+    btnStart.style.display = 'block';
+    btnStop.style.display  = 'none';
+    if(html5QrCode) try{ await html5QrCode.stop(); }catch(e){}
+    html5QrCode = null;
+  }
+}
+
+async function stopCamera(){
+  if(html5QrCode){
+    try{ await html5QrCode.stop(); html5QrCode.clear(); }catch(e){}
+    html5QrCode = null;
+  }
+  document.getElementById('qrReader').style.display   = 'none';
+  document.getElementById('cameraBtnStart').style.display = 'block';
+  document.getElementById('cameraBtnStop').style.display  = 'none';
+  document.getElementById('cameraMsg').textContent = '';
+  lastScan = '';
+}
+
+// Arrêter la caméra quand on ferme le mode réception
+const _origCloseRecep = closeRecep;
+function closeRecep(){
+  stopCamera().catch(()=>{});
+  _origCloseRecep();
+}
+
+// Fermer avec Escape
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape') closeRecep();
+});
+
+// Gérer Entrée envoyée par le scanner après le code
+document.addEventListener('keydown', e=>{
+  const overlay = document.getElementById('recepOverlay');
+  if(!overlay.classList.contains('open')) return;
+  if(e.key === 'Enter'){
+    const input = document.getElementById('recepInput');
+    if(input.value.trim()) onRecepScan(input.value);
+    e.preventDefault();
+  }
+});
+
+// Remettre le focus sur l'input si on clique ailleurs dans le mode réception
+document.getElementById('recepOverlay').addEventListener('click', function(e){
+  if(e.target !== document.getElementById('recepInput')){
+    document.getElementById('recepInput').focus();
+  }
+});
+</script>
+</body>
+</html>
